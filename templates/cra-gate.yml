@@ -34,7 +34,7 @@ spec:
       default: fail
       options: [fail, pass]
     image:
-      default: ghcr.io/porta-regulus/cra-gate:0.2.0
+      default: ghcr.io/porta-regulus/cra-gate:0.2.1
       description: The cra-gate image. Pin it by digest for a release pipeline.
 ---
 cra-gate:
