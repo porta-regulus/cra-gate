@@ -155,6 +155,24 @@ describe("render", () => {
     assert.match(renderText(v, config), /\[OFF \]/)
     assert.match(renderMarkdown(v, config), /\| OFF \|/)
   })
+  test("prints the notes that never block, in text and Markdown", () => {
+    const v = { ...PASS, notes: ["2 requirement(s) were signed off by the evidence author, so the record shows a self-attestation."] }
+    assert.match(renderText(v, config), /\[NOTE\] 2 requirement\(s\) were signed off by the evidence author/)
+    assert.match(renderMarkdown(v, config), /- Note\. 2 requirement\(s\) were signed off by the evidence author/)
+  })
+  test("prints the product link that the server sends", () => {
+    const v = { ...PASS, productUrl: "https://app.disclose.example.com/products/prod_1" }
+    assert.match(renderText(v, config), /Product: https:\/\/app\.disclose\.example\.com\/products\/prod_1/)
+  })
+  test("prints no product link when the server sends none, and never builds one from the API address", () => {
+    assert.doesNotMatch(renderText(PASS, config), /Product:/)
+    assert.doesNotMatch(renderText({ ...PASS, productUrl: null }, config), /Product:/)
+    assert.doesNotMatch(renderText({ ...PASS, productUrl: "javascript:alert(1)" }, config), /Product:/)
+  })
+  test("prints no note line when the server sends no notes", () => {
+    assert.doesNotMatch(renderText(PASS, config), /\[NOTE\]/)
+    assert.doesNotMatch(renderMarkdown(PASS, config), /- Note\./)
+  })
   test("never prints the approver email", () => {
     assert.doesNotMatch(renderText(PASS, config), /approver@example\.com/)
     assert.doesNotMatch(renderMarkdown(PASS, config), /approver@example\.com/)

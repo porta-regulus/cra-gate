@@ -356,12 +356,26 @@ export function renderText(verdict, config) {
     lines.push(`  [${checkState(c).padEnd(4)}] ${c.label}`)
     lines.push(`         ${c.detail}`)
   }
+  const notes = verdictNotes(verdict)
+  if (notes.length) {
+    lines.push("")
+    for (const n of notes) lines.push(`  [NOTE] ${n}`)
+  }
   lines.push("")
   if (verdict.runId) lines.push(`Stored as run ${verdict.runId}.`)
-  lines.push(`Product: ${config.apiUrl}/products/${encodeURIComponent(config.productId)}`)
+  // The server decides the link. A client of a reseller partner gets its
+  // partner's dashboard host or no link, so the CLI never builds one itself.
+  if (typeof verdict.productUrl === "string" && verdict.productUrl.startsWith("https://")) {
+    lines.push(`Product: ${verdict.productUrl}`)
+  }
   lines.push("")
   lines.push(DISCLAIMER)
   return lines.join("\n")
+}
+
+/** Notes that never block, such as a self-attested sign-off. An older server sends none. */
+function verdictNotes(verdict) {
+  return Array.isArray(verdict?.notes) ? verdict.notes.filter((n) => typeof n === "string" && n) : []
 }
 
 function cell(text) {
@@ -379,11 +393,15 @@ export function renderMarkdown(verdict, config) {
     "|---|---|---|",
     ...rows,
     "",
+    ...verdictNotes(verdict).map((n) => `- Note. ${cell(n)}`),
+    verdictNotes(verdict).length ? "" : null,
     verdict.runId ? `Stored as run \`${cell(verdict.runId)}\`.` : "",
     "",
     `_${DISCLAIMER}_`,
     "",
-  ].join("\n")
+  ]
+    .filter((line) => line !== null)
+    .join("\n")
 }
 
 /** The verdict as written to --json. The approver block is left out. */

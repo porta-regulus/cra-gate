@@ -49,7 +49,7 @@ The tool is not a scanner. Run your own scanner and SBOM generator, and give the
 
 `files` records the SHA-256 of each shipped file and the commit of the run on the release, with the SBOM push. Both are write-once: a later run with another hash for the same file name, or from another commit, is refused. So give `files` only for a real release label, for example a tag.
 
-Pin the action by commit SHA. The step writes the checks to the job summary.
+Pin the action by commit SHA. The step writes the checks to the job summary, with any note that does not block, such as a requirement signed off by the author of its evidence.
 
 ## Any other runner
 
